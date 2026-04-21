@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drinks do Grifo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --dark: #0E0E0E;
+    --dark2: #1A1A1A;
+    --dark3: #252525;
+    --gray: #888;
+    --text: #E8E8E8;
+    --text-dim: #999;
+    --sem-alcool: #4ECDC4;
+    --platina: #A8B5C8;
+    --ouro: #C9A84C;
+    --diamante: #7EB8F7;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background: var(--dark); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1510 100%);
+    border-bottom: 1px solid #2a2010;
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--gold); letter-spacing: 2px; }
+  .logo span { color: var(--text-dim); font-size: 11px; display: block; font-family: 'DM Sans', sans-serif; letter-spacing: 4px; text-transform: uppercase; }
+
+  /* ===== VIEWS ===== */
+  .view { display: none; animation: fadeIn .3s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+  /* ===== HOME ===== */
+  #home { max-width: 900px; margin: 0 auto; padding: 60px 24px; text-align: center; }
+  #home h1 { font-family: 'Playfair Display', serif; font-size: clamp(36px, 6vw, 64px); color: var(--gold); line-height: 1.1; margin-bottom: 16px; }
+  #home p { color: var(--text-dim); font-size: 17px; margin-bottom: 48px; max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.7; }
+  .home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
+  .home-card {
+    background: var(--dark2); border: 1px solid #2a2a2a; border-radius: 16px;
+    padding: 28px 20px; cursor: pointer; transition: all .2s;
+    text-align: left;
+  }
+  .home-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .home-card .icon { font-size: 32px; margin-bottom: 12px; }
+  .home-card h3 { font-size: 16px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+  .home-card p { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .badge-gold { display: inline-block; background: var(--gold); color: #000; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ===== PACOTE SELECT ===== */
+  #pacote-select { max-width: 700px; margin: 0 auto; padding: 40px 24px; }
+  #pacote-select h2 { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--gold); margin-bottom: 8px; }
+  #pacote-select p { color: var(--text-dim); margin-bottom: 32px; }
+  .pacote-cards { display: grid; gap: 14px; }
+  .pacote-card {
+    background: var(--dark2); border: 1.5px solid #2a2a2a; border-radius: 14px;
+    padding: 22px 24px; cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 20px;
+  }
+  .pacote-card:hover { border-color: var(--gold); }
+  .pacote-card .pac-icon { font-size: 28px; flex-shrink: 0; }
+  .pacote-card .pac-info h3 { font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+  .pacote-card .pac-info p { font-size: 13px; color: var(--text-dim); line-height: 1.4; }
+  .pac-tag { font-size: 11px; padding: 3px 10px; border-radius: 99px; font-weight: 500; display: inline-block; margin-top: 6px; }
+
+  /* ===== CARDÁPIO + SELEÇÃO ===== */
+  #cardapio { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  .cardapio-header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; flex-wrap: wrap; }
+  .cardapio-header h2 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); }
+  .progress-bar-wrap { flex: 1; min-width: 160px; }
+  .progress-label { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .progress-bar { background: #2a2a2a; border-radius: 99px; height: 6px; }
+  .progress-fill { background: var(--gold); border-radius: 99px; height: 6px; transition: width .3s; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 28px; }
+  .filter-btn { background: var(--dark2); border: 1px solid #333; color: var(--text-dim); padding: 7px 16px; border-radius: 99px; font-size: 13px; cursor: pointer; transition: all .2s; font-family: 'DM Sans', sans-serif; }
+  .filter-btn.active, .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .drinks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .drink-card {
+    background: var(--dark2); border: 1.5px solid #2a2a2a; border-radius: 14px;
+    padding: 18px; cursor: pointer; transition: all .2s; position: relative;
+  }
+  .drink-card:hover { border-color: #444; }
+  .drink-card.selected { border-color: var(--gold); background: #1c1800; }
+  .drink-card.disabled { opacity: .35; cursor: not-allowed; }
+  .drink-card.selected .check { display: flex; }
+  .check { display: none; position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; background: var(--gold); border-radius: 50%; align-items: center; justify-content: center; font-size: 12px; color: #000; font-weight: 700; }
+  .drink-pacote-tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .drink-name { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--text); margin-bottom: 6px; }
+  .drink-ingr { font-size: 12px; color: var(--text-dim); line-height: 1.5; margin-bottom: 10px; }
+  .drink-perfil { font-size: 12px; color: var(--gold-light); font-style: italic; }
+  .drink-popularity { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+  .pop-bar { flex: 1; background: #2a2a2a; border-radius: 99px; height: 4px; overflow: hidden; }
+  .pop-fill { background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 99px; height: 4px; transition: width .5s; }
+  .pop-label { font-size: 10px; color: var(--text-dim); white-space: nowrap; }
+
+  /* Float bar */
+  .float-bar {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--dark2); border: 1px solid var(--gold); border-radius: 99px;
+    padding: 14px 28px; display: flex; align-items: center; gap: 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.6); z-index: 200;
+    transition: all .3s; opacity: 0; pointer-events: none;
+  }
+  .float-bar.visible { opacity: 1; pointer-events: all; }
+  .float-bar .count { font-size: 14px; color: var(--text-dim); }
+  .float-bar .count strong { color: var(--gold); font-size: 18px; }
+  .btn-gold { background: var(--gold); color: #000; font-weight: 600; font-size: 14px; padding: 10px 22px; border-radius: 99px; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s; letter-spacing: .5px; }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline { background: transparent; color: var(--gold); border: 1.5px solid var(--gold); font-weight: 500; font-size: 14px; padding: 9px 20px; border-radius: 99px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .2s; }
+  .btn-outline:hover { background: var(--gold); color: #000; }
+  .btn-back { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; font-family: 'DM Sans', sans-serif; padding: 8px 0; display: flex; align-items: center; gap: 6px; margin-bottom: 20px; }
+  .btn-back:hover { color: var(--text); }
+
+  /* ===== IA CHAT ===== */
+  #ia-chat { max-width: 680px; margin: 0 auto; padding: 32px 24px 120px; }
+  #ia-chat h2 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); margin-bottom: 4px; }
+  #ia-chat p.sub { color: var(--text-dim); font-size: 14px; margin-bottom: 28px; }
+  .chat-box { background: var(--dark2); border: 1px solid #2a2a2a; border-radius: 18px; padding: 24px; min-height: 320px; max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .msg { padding: 12px 16px; border-radius: 14px; font-size: 14px; line-height: 1.6; max-width: 88%; }
+  .msg.bot { background: #1c1c1c; border: 1px solid #2e2e2e; align-self: flex-start; color: var(--text); }
+  .msg.user { background: var(--gold); color: #000; align-self: flex-end; font-weight: 500; }
+  .msg.bot .bot-label { font-size: 10px; color: var(--gold); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .chat-input-row { display: flex; gap: 10px; }
+  .chat-input { flex: 1; background: var(--dark2); border: 1.5px solid #333; border-radius: 12px; padding: 12px 16px; color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; outline: none; resize: none; transition: border-color .2s; }
+  .chat-input:focus { border-color: var(--gold); }
+  .chat-send { background: var(--gold); border: none; border-radius: 12px; width: 48px; cursor: pointer; font-size: 18px; color: #000; transition: all .2s; }
+  .chat-send:hover { background: var(--gold-light); }
+  .loading-dots { display: inline-flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .loading-dots span { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .loading-dots span:nth-child(2) { animation-delay: .2s; }
+  .loading-dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%,80%,100% { transform: scale(.8); opacity:.5; } 40% { transform: scale(1.2); opacity:1; } }
+
+  /* ===== RANKING ===== */
+  #ranking { max-width: 700px; margin: 0 auto; padding: 32px 24px; }
+  #ranking h2 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); margin-bottom: 4px; }
+  #ranking p.sub { color: var(--text-dim); font-size: 14px; margin-bottom: 28px; }
+  .rank-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .rank-item { background: var(--dark2); border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+  .rank-num { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--gold); width: 32px; flex-shrink: 0; }
+  .rank-info { flex: 1; }
+  .rank-info h4 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .rank-info .rank-ingr { font-size: 12px; color: var(--text-dim); }
+  .rank-right { text-align: right; }
+  .rank-count { font-size: 20px; font-weight: 600; color: var(--gold); }
+  .rank-count-label { font-size: 10px; color: var(--text-dim); }
+  .rank-bar-wrap { margin-top: 8px; background: #2a2a2a; border-radius: 99px; height: 5px; }
+  .rank-bar { background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 99px; height: 5px; }
+  .rank-medal { font-size: 18px; }
+
+  /* ===== RESUMO ===== */
+  #resumo { max-width: 640px; margin: 0 auto; padding: 32px 24px 100px; }
+  #resumo h2 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gold); margin-bottom: 4px; }
+  #resumo p.sub { color: var(--text-dim); font-size: 14px; margin-bottom: 28px; }
+  .resumo-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  .resumo-item { background: var(--dark2); border: 1.5px solid var(--gold); border-radius: 12px; padding: 16px 20px; display: flex; align-items: flex-start; gap: 14px; }
+  .resumo-num { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--gold); width: 24px; flex-shrink: 0; }
+  .resumo-name { font-size: 16px; font-weight: 500; margin-bottom: 3px; }
+  .resumo-ingr { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .resumo-perfil { font-size: 12px; color: var(--gold-light); font-style: italic; margin-top: 4px; }
+  .resumo-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ===== NAV ===== */
+  nav { background: var(--dark2); border-bottom: 1px solid #222; padding: 12px 24px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn { background: none; border: none; color: var(--text-dim); font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; padding: 7px 14px; border-radius: 8px; transition: all .2s; }
+  .nav-btn:hover, .nav-btn.active { background: #2a2a2a; color: var(--text); }
+  .nav-btn.active { color: var(--gold); }
+
+  /* tags de pacote */
+  .tag-sem { background: rgba(78,205,196,.15); color: var(--sem-alcool); }
+  .tag-platina { background: rgba(168,181,200,.15); color: var(--platina); }
+  .tag-ouro { background: rgba(201,168,76,.15); color: var(--ouro); }
+  .tag-diamante { background: rgba(126,184,247,.15); color: var(--diamante); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #111; } ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+  .section-title { font-family:'Playfair Display',serif; font-size:13px; color:var(--text-dim); letter-spacing:3px; text-transform:uppercase; margin:24px 0 14px; border-bottom:1px solid #222; padding-bottom:8px; }
+  .empty-state { text-align:center; padding:60px 20px; color:var(--text-dim); }
+  .empty-state .big { font-size:40px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">DRINKS DO GRIFO <span>Nos chame para comemorar!</span></div>
+  <nav style="background:none;border:none;padding:0;">
+    <button class="nav-btn active" onclick="showView('home')">🏠 Início</button>
+    <button class="nav-btn" onclick="showView('cardapio-view')">🍹 Cardápio</button>
+    <button class="nav-btn" onclick="showView('ia-chat')">✨ IA</button>
+    <button class="nav-btn" onclick="showView('ranking')">📊 Ranking</button>
+  </nav>
+</header>
+
+<!-- HOME -->
+<div id="home" class="view active">
+  <h1>Escolha os drinks<br><em>perfeitos</em> para sua festa</h1>
+  <p>Selecione 5 drinks do nosso cardápio completo, deixe a IA te ajudar, ou veja o que os outros clientes mais pedem.</p>
+  <div class="home-cards">
+    <div class="home-card" onclick="goToCardapio()">
+      <div class="icon">🍹</div>
+      <h3>Explorar Cardápio</h3>
+      <p>Veja todos os drinks por categoria e escolha os seus 5 favoritos.</p>
+    </div>
+    <div class="home-card" onclick="showView('ia-chat')">
+      <div class="icon">✨</div>
+      <h3>Deixa a IA Escolher</h3>
+      <p>Responda algumas perguntas e receba uma sugestão personalizada para seu evento.</p>
+      <div class="badge-gold">Recomendado</div>
+    </div>
+    <div class="home-card" onclick="showView('ranking')">
+      <div class="icon">📊</div>
+      <h3>Mais Pedidos</h3>
+      <p>Veja o ranking dos drinks mais escolhidos pelos nossos clientes.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CARDÁPIO -->
+<div id="cardapio-view" class="view">
+  <div id="cardapio">
+    <button class="btn-back" onclick="showView('home')">← Voltar</button>
+    <div class="cardapio-header">
+      <h2>Cardápio</h2>
+      <div class="progress-bar-wrap">
+        <div class="progress-label" id="prog-label">0 de 5 drinks selecionados</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="filters" id="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">Todos</button>
+      <button class="filter-btn" onclick="setFilter('Sem Álcool', this)" style="color:var(--sem-alcool)">🧃 Sem Álcool</button>
+      <button class="filter-btn" onclick="setFilter('Platina', this)" style="color:var(--platina)">⚗️ Platina</button>
+      <button class="filter-btn" onclick="setFilter('Ouro', this)" style="color:var(--ouro)">🥇 Ouro</button>
+      <button class="filter-btn" onclick="setFilter('Diamante', this)" style="color:var(--diamante)">💎 Diamante</button>
+    </div>
+    <div class="drinks-grid" id="drinks-grid"></div>
+  </div>
+</div>
+
+<!-- IA CHAT -->
+<div id="ia-chat" class="view">
+  <button class="btn-back" onclick="showView('home')">← Voltar</button>
+  <h2>✨ Assistente de Drinks</h2>
+  <p class="sub">Conte como é o seu evento e eu vou sugerir os 5 drinks ideais.</p>
+  <div class="chat-box" id="chat-box"></div>
+  <div class="chat-input-row">
+    <textarea class="chat-input" id="chat-input" placeholder="Digite sua mensagem..." rows="2" onkeydown="chatKeydown(event)"></textarea>
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- RANKING -->
+<div id="ranking" class="view">
+  <button class="btn-back" onclick="showView('home')">← Voltar</button>
+  <h2>📊 Drinks Mais Pedidos</h2>
+  <p class="sub">Baseado nas escolhas de todos os contratantes anteriores.</p>
+  <div class="rank-filters" id="rank-filters">
+    <button class="filter-btn active" onclick="setRankFilter('all', this)">Todos</button>
+    <button class="filter-btn" onclick="setRankFilter('Sem Álcool', this)">Sem Álcool</button>
+    <button class="filter-btn" onclick="setRankFilter('Platina', this)">Platina</button>
+    <button class="filter-btn" onclick="setRankFilter('Ouro', this)">Ouro</button>
+    <button class="filter-btn" onclick="setRankFilter('Diamante', this)">Diamante</button>
+  </div>
+  <div id="rank-list"></div>
+</div>
+
+<!-- RESUMO -->
+<div id="resumo" class="view">
+  <button class="btn-back" onclick="showView('cardapio-view')">← Voltar ao Cardápio</button>
+  <h2>🎉 Sua Seleção</h2>
+  <p class="sub">Os 5 drinks escolhidos para o seu evento.</p>
+  <div class="resumo-list" id="resumo-list"></div>
+  <div class="resumo-actions">
+    <button class="btn-gold" onclick="confirmarSelecao()">✓ Confirmar Seleção</button>
+    <button class="btn-outline" onclick="showView('cardapio-view')">Editar</button>
+  </div>
+</div>
+
+<!-- FLOAT BAR -->
+<div class="float-bar" id="float-bar">
+  <div class="count"><strong id="sel-count">0</strong>/5 selecionados</div>
+  <button class="btn-outline" onclick="showView('cardapio-view')">Ver Cardápio</button>
+  <button class="btn-gold" id="btn-ver-selecao" onclick="verResumo()">Ver Seleção →</button>
+</div>
+
+<script>
+// ========== DADOS DOS DRINKS ==========
+const drinks = [
+  // SEM ÁLCOOL
+  { id:1, name:'Whasmelon', pacote:'Sem Álcool', ingr:'Melancia, abacaxi, limão, xarope de gengibre e espuma de gengibre', perfil:'Muito refrescante', votos:0 },
+  { id:2, name:'Soda Italiana', pacote:'Sem Álcool', ingr:'Xarope frutado de maçã verde ou frutas vermelhas e água com gás', perfil:'Leve e infantil', votos:0 },
+  { id:3, name:'Moscow Mule Zero', pacote:'Sem Álcool', ingr:'Limão, xarope de gengibre e espuma', perfil:'Picante e refrescante', votos:0 },
+  { id:4, name:'Dudalina Zero', pacote:'Sem Álcool', ingr:'Morango, limão, xarope de gengibre, espuma de gengibre', perfil:'Frutado e leve', votos:0 },
+  { id:5, name:'Coconut', pacote:'Sem Álcool', ingr:'Suco de pêssego, leite condensado, leite de coco e coco ralado', perfil:'Doce e suave', votos:0 },
+  { id:6, name:'Australian Beach', pacote:'Sem Álcool', ingr:'Maracujá, morango, leite condensado e leite de coco', perfil:'Doce e cremoso', votos:0 },
+  { id:7, name:'Solo Mio Zero', pacote:'Sem Álcool', ingr:'Maracujá, laranja, limão, água com gás, espuma de maracujá', perfil:'Tropical e aveludado', votos:0 },
+  { id:8, name:'Grifo Confete', pacote:'Sem Álcool', ingr:'Morango, xarope de açucar, limão, xarope de frutas vermelhas, confet', perfil:'Doce e frutado', votos:0 },
+  { id:9, name:'Lagoa Azul', pacote:'Sem Álcool', ingr:'Xarope de laranja, limão e refrigerante de limão', perfil:'Cítrico e doce', votos:0 },
+  { id:10, name:'Piña Colada Zero', pacote:'Sem Álcool', ingr:'Abacaxi, leite de coco e leite condensado', perfil:'Tropical e doce', votos:0 },
+  { id:11, name:'Praia', pacote:'Sem Álcool', ingr:'Suco laranja, suco de pêssego e groselha', perfil:'Doce e tropical', votos:0 },
+  { id:12, name:'Mojito de Uva Negra Zero', pacote:'Sem Álcool', ingr:'Uva negra, hortelã, xarope de açucar e água com gás', perfil:'Refrescante e frutado', votos:0 },
+  { id:13, name:'Beijo', pacote:'Sem Álcool', ingr:'Suco laranja, morango e leite condensado', perfil:'Cremoso e frutado', votos:0 },
+  { id:14, name:'Mojito Zero', pacote:'Sem Álcool', ingr:'Limão, xarope de açucar, hortelã e água com gás', perfil:'Refrescante e mentolado', votos:0 },
+  { id:15, name:'Mojito de Maçã Verde Zero', pacote:'Sem Álcool', ingr:'Limão, hortelã, xarope de maçã verde e água com gás', perfil:'Refrescante e doce', votos:0 },
+  // PLATINA
+  { id:16, name:'Caipiras', pacote:'Platina', ingr:'Morango, abacaxi, limão, xarope de açucar (Cachaça ou Vodka)', perfil:'Frutado e refrescante', votos:0 },
+  { id:17, name:'Dudalina', pacote:'Platina', ingr:'Morango, limão, xarope de gengibre, espuma de gengibre (Vodka)', perfil:'Frutado e leve', votos:0 },
+  { id:18, name:'Solo Mio', pacote:'Platina', ingr:'Maracujá, laranja, limão, água com gás, espuma de maracujá (Gin)', perfil:'Tropical e aveludado', votos:0 },
+  { id:19, name:'Moscow Mule', pacote:'Platina', ingr:'Limão, xarope de gengibre e espuma (Vodka)', perfil:'Picante e refrescante', votos:0 },
+  { id:20, name:'Sex on the Beach', pacote:'Platina', ingr:'Licor de pêssego, laranja e groselha (Vodka)', perfil:'Doce e tropical', votos:0 },
+  { id:21, name:'Whasmelon', pacote:'Platina', ingr:'Melancia, abacaxi, limão, xarope de gengibre (Vodka)', perfil:'Muito refrescante', votos:0 },
+  { id:22, name:'Gin Tropical', pacote:'Platina', ingr:'Maracujá e energético tropical (Gin)', perfil:'Tropical e doce', votos:0 },
+  { id:23, name:'Cajá-Lemon', pacote:'Platina', ingr:'Limão, xarope de açucar e água com gás (Fiu-Fiu Cajazinha)', perfil:'Cítrico e refrescante', votos:0 },
+  { id:24, name:'Grifo Missad', pacote:'Platina', ingr:'Maracujá, xarope de gengibre e espuma de gengibre (Fiu-Fiu Cajazinha)', perfil:'Tropical e doce', votos:0 },
+  { id:25, name:'Mojito de Uva Negra', pacote:'Platina', ingr:'Uva negra, xarope de açucar, hortelã e água com gás (Rum)', perfil:'Refrescante e frutado', votos:0 },
+  { id:26, name:'Mojito', pacote:'Platina', ingr:'Limão, xarope de açucar, hortelã e água com gás (Rum)', perfil:'Refrescante e mentolado', votos:0 },
+  { id:27, name:'Mojito de Maçã Verde', pacote:'Platina', ingr:'Limão, hortelã, xarope de maçã verde e água com gás (Rum)', perfil:'Refrescante e doce', votos:0 },
+  { id:28, name:'Piña Colada', pacote:'Platina', ingr:'Abacaxi, leite de coco e leite condensado (Rum)', perfil:'Tropical e doce', votos:0 },
+  { id:29, name:'Tom Collins', pacote:'Platina', ingr:'Limão, açúcar e água com gás (Gin)', perfil:'Cítrico e refrescante', votos:0 },
+  { id:30, name:'Maré-verde', pacote:'Platina', ingr:'Limão, uva verde, xarope de açucar, Schweppes Citrus (Gin)', perfil:'Cítrico e refrescante', votos:0 },
+  // OURO
+  { id:31, name:'Banzeiro', pacote:'Ouro', ingr:'Vinho tinto, limão e açúcar (Cachaça)', perfil:'Adocicado e cítrico', votos:0 },
+  { id:32, name:'Fitzgerald', pacote:'Ouro', ingr:'Limão siciliano, xarope de açucar e Angostura (Gin)', perfil:'Seco e herbal', votos:0 },
+  { id:33, name:'Seleto', pacote:'Ouro', ingr:'Limão, xarope de gengibre, licor de amora e água tônica (Gin)', perfil:'Cítrico e refrescante', votos:0 },
+  { id:34, name:'Aperol Spritz', pacote:'Ouro', ingr:'Aperol, espumante e água com gás', perfil:'Amargo-doce e borbulhante', votos:0 },
+  { id:35, name:'Penicillin', pacote:'Ouro', ingr:'Mel, limão siciliano e xarope de gengibre (Whisky)', perfil:'Doce e picante', votos:0 },
+  { id:36, name:'Passion Whisky', pacote:'Ouro', ingr:'Maracujá, xarope de gengibre, limão (Whisky)', perfil:'Cítrico', votos:0 },
+  { id:37, name:'Monbarry', pacote:'Ouro', ingr:'Limão, morango, xarope de açucar, espuma de maracujá (Vodka)', perfil:'Frutado e concentrado', votos:0 },
+  { id:38, name:'Grifo Sunset', pacote:'Ouro', ingr:'Aperol, abacaxi, maracujá e flor de sal (Vodka)', perfil:'Cítrico e concentrado', votos:0 },
+  { id:39, name:'Gintônica', pacote:'Ouro', ingr:'Limão, água tônica, especiarias (Gin)', perfil:'Refrescante e cítrico', votos:0 },
+  { id:40, name:'Áureo Grifo', pacote:'Ouro', ingr:'Whisky, Licor 43 e Xarope de doce de leite com café', perfil:'Adocicado e leve amargor', votos:0 },
+  { id:41, name:'Dry Martini', pacote:'Ouro', ingr:'Gin, Vermute Dry e azeitona', perfil:'Seco e herbal', votos:0 },
+  { id:42, name:'Clericot', pacote:'Ouro', ingr:'Espumante, frutas frescas e licor de laranja', perfil:'Frutado e refrescante', votos:0 },
+  { id:43, name:'Jasmine', pacote:'Ouro', ingr:'Gin, Campari, licor de laranja e limão', perfil:'Seco e cítrico', votos:0 },
+  { id:44, name:'Grifo Herbal', pacote:'Ouro', ingr:'Abacaxi, manjericão, xarope de açucar e pimenta rosa (Gin)', perfil:'Tropical e herbal', votos:0 },
+  { id:45, name:'Negroni', pacote:'Ouro', ingr:'Gin, Vermute Rosso e Campari', perfil:'Amargo e encorpado', votos:0 },
+  { id:46, name:'Whiskey Sour', pacote:'Ouro', ingr:'Whiskey, limão, açúcar e clara de ovo', perfil:'Sedoso e equilibrado', votos:0 },
+  { id:47, name:'Aperol Sour', pacote:'Ouro', ingr:'Gin, Aperol, xarope de açucar, maracujá e clara de ovo', perfil:'Sedoso e ácido', votos:0 },
+  // DIAMANTE (extra + todos os anteriores)
+  { id:48, name:'Espresso Martini', pacote:'Diamante', ingr:'Vodka Absolut, licor de café, espresso e açúcar', perfil:'Intenso e cremoso', votos:0 },
+  { id:49, name:'Cosmopolitan', pacote:'Diamante', ingr:'Vodka Absolut, licor de laranja, limão e cranberry', perfil:'Elegante e cítrico', votos:0 },
+  { id:50, name:'Clover Club', pacote:'Diamante', ingr:'Gin Tanqueray, framboesa, limão e clara de ovo', perfil:'Sedoso e frutado', votos:0 },
+];
+
+// ========== ESTADO ==========
+let selectedIds = new Set();
+let currentFilter = 'all';
+let currentRankFilter = 'all';
+let chatHistory = [];
+let votosData = {};
+
+// Inicializar votos com valores simulados
+const votosSimulados = {1:42,2:18,3:35,4:38,5:22,6:19,7:29,8:31,9:16,10:25,11:14,12:27,13:21,14:33,15:20,16:45,17:40,18:36,19:48,20:55,21:41,22:28,23:12,24:17,25:32,26:44,27:23,28:30,29:26,30:15,31:19,32:11,33:22,34:60,35:25,36:18,37:29,38:33,39:38,40:21,41:14,42:35,43:13,44:16,45:24,46:22,47:17,48:41,49:38,50:26};
+drinks.forEach(d => { d.votos = votosSimulados[d.id] || 0; });
+
+// ========== NAVEGAÇÃO ==========
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  updateFloatBar();
+  if (id === 'cardapio-view') renderDrinks();
+  if (id === 'ranking') renderRanking();
+  if (id === 'resumo') renderResumo();
+  if (id === 'ia-chat' && chatHistory.length === 0) startChat();
+}
+
+function goToCardapio() {
+  showView('cardapio-view');
+}
+
+// ========== FLOAT BAR ==========
+function updateFloatBar() {
+  const bar = document.getElementById('float-bar');
+  document.getElementById('sel-count').textContent = selectedIds.size;
+  if (selectedIds.size > 0) bar.classList.add('visible'); else bar.classList.remove('visible');
+  const btn = document.getElementById('btn-ver-selecao');
+  btn.style.opacity = selectedIds.size === 5 ? '1' : '.6';
+}
+
+function verResumo() { if (selectedIds.size > 0) showView('resumo'); }
+
+// ========== FILTROS ==========
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('#filters .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderDrinks();
+}
+
+function setRankFilter(f, el) {
+  currentRankFilter = f;
+  document.querySelectorAll('#rank-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderRanking();
+}
+
+// ========== RENDER DRINKS ==========
+function renderDrinks() {
+  const grid = document.getElementById('drinks-grid');
+  const maxVotos = Math.max(...drinks.map(d => d.votos));
+  let filtered = currentFilter === 'all' ? drinks : drinks.filter(d => d.pacote === currentFilter);
+
+  grid.innerHTML = filtered.map(d => {
+    const sel = selectedIds.has(d.id);
+    const dis = !sel && selectedIds.size >= 5;
+    const tagClass = d.pacote === 'Sem Álcool' ? 'tag-sem' : d.pacote === 'Platina' ? 'tag-platina' : d.pacote === 'Ouro' ? 'tag-ouro' : 'tag-diamante';
+    const popPct = Math.round((d.votos / maxVotos) * 100);
+    const popTrend = d.votos > 40 ? '🔥 ' : d.votos > 25 ? '⭐ ' : '';
+    return `
+    <div class="drink-card ${sel ? 'selected' : ''} ${dis ? 'disabled' : ''}" onclick="toggleDrink(${d.id})">
+      <div class="check">✓</div>
+      <div class="drink-pacote-tag ${tagClass}">${d.pacote}</div>
+      <div class="drink-name">${d.name}</div>
+      <div class="drink-ingr">${d.ingr}</div>
+      <div class="drink-perfil">${d.perfil}</div>
+      <div class="drink-popularity">
+        <div class="pop-bar"><div class="pop-fill" style="width:${popPct}%"></div></div>
+        <div class="pop-label">${popTrend}${d.votos} escolhas</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // atualizar barra de progresso
+  const pct = (selectedIds.size / 5) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `${selectedIds.size} de 5 drinks selecionados`;
+}
+
+function toggleDrink(id) {
+  if (selectedIds.has(id)) {
+    selectedIds.delete(id);
+  } else {
+    if (selectedIds.size >= 5) return;
+    selectedIds.add(id);
+    // incrementar votos
+    const d = drinks.find(x => x.id === id);
+    if (d) d.votos++;
+  }
+  updateFloatBar();
+  renderDrinks();
+}
+
+// ========== RANKING ==========
+function renderRanking() {
+  let filtered = currentRankFilter === 'all' ? [...drinks] : drinks.filter(d => d.pacote === currentRankFilter);
+  filtered.sort((a,b) => b.votos - a.votos);
+  const maxV = filtered[0]?.votos || 1;
+  const medals = ['🥇','🥈','🥉'];
+
+  document.getElementById('rank-list').innerHTML = filtered.slice(0,20).map((d,i) => {
+    const tagClass = d.pacote === 'Sem Álcool' ? 'tag-sem' : d.pacote === 'Platina' ? 'tag-platina' : d.pacote === 'Ouro' ? 'tag-ouro' : 'tag-diamante';
+    const pct = Math.round((d.votos / maxV) * 100);
+    return `
+    <div class="rank-item">
+      <div class="rank-num">${medals[i] || (i+1)}</div>
+      <div class="rank-info">
+        <h4>${d.name} <span class="drink-pacote-tag ${tagClass}" style="font-size:10px;padding:1px 6px">${d.pacote}</span></h4>
+        <div class="rank-ingr">${d.ingr}</div>
+        <div class="rank-bar-wrap"><div class="rank-bar" style="width:${pct}%"></div></div>
+      </div>
+      <div class="rank-right">
+        <div class="rank-count">${d.votos}</div>
+        <div class="rank-count-label">escolhas</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ========== RESUMO ==========
+function renderResumo() {
+  const list = [...selectedIds].map(id => drinks.find(d => d.id === id)).filter(Boolean);
+  const tagClass = p => p === 'Sem Álcool' ? 'tag-sem' : p === 'Platina' ? 'tag-platina' : p === 'Ouro' ? 'tag-ouro' : 'tag-diamante';
+  document.getElementById('resumo-list').innerHTML = list.map((d,i) => `
+    <div class="resumo-item">
+      <div class="resumo-num">${i+1}</div>
+      <div>
+        <div class="resumo-name">${d.name} <span class="drink-pacote-tag ${tagClass(d.pacote)}" style="font-size:10px;padding:1px 7px">${d.pacote}</span></div>
+        <div class="resumo-ingr">${d.ingr}</div>
+        <div class="resumo-perfil">${d.perfil}</div>
+      </div>
+    </div>`).join('') || '<div class="empty-state"><div class="big">🍹</div><p>Nenhum drink selecionado ainda.</p></div>';
+}
+
+function confirmarSelecao() {
+  if (selectedIds.size < 5) { alert('Selecione 5 drinks para continuar!'); return; }
+  alert('✅ Seleção confirmada! Entraremos em contato para finalizar o seu pedido.');
+}
+
+// ========== IA CHAT ==========
+function startChat() {
+  chatHistory = [];
+  addBotMsg('Olá! Sou o assistente de drinks do Grifo 🍹\n\nPara te recomendar os 5 drinks perfeitos, me conta: **qual é o tipo do evento?** (aniversário, casamento, formatura, confraternização...)');
+}
+
+function addBotMsg(text) {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.innerHTML = `<div class="bot-label">✦ Grifo IA</div>${text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addUserMsg(text) {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addLoading() {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'loading-msg';
+  div.innerHTML = '<div class="bot-label">✦ Grifo IA</div><div class="loading-dots"><span></span><span></span><span></span></div>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function removeLoading() {
+  const l = document.getElementById('loading-msg');
+  if (l) l.remove();
+}
+
+function chatKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addUserMsg(text);
+  chatHistory.push({ role:'user', content: text });
+  addLoading();
+
+  const drinksList = drinks.map(d => `${d.name} (${d.pacote}): ${d.ingr} — Perfil: ${d.perfil}, ${d.votos} escolhas`).join('\n');
+
+  const systemPrompt = `Você é o assistente de drinks da empresa "Drinks do Grifo", especializada em drinks para eventos.
+Seu objetivo é ajudar o cliente a escolher 5 drinks do cardápio para o evento deles.
+
+CARDÁPIO COMPLETO:
+${drinksList}
+
+PACOTES:
+- Sem Álcool: para crianças, motoristas, sem destilados
+- Platina: destilados nacionais (Vodka Intencion, Rum Montilla, Gin Intencion, Cachaça 51)
+- Ouro: marcas internacionais (Smirnoff, Gordon's, Grant's)
+- Diamante: premium (Absolut, Bacardi, Tanqueray, Seleta)
+
+Faça perguntas amigáveis para entender o evento (tipo, número de convidados, perfil, faixa etária, preferências). Após entender, sugira 5 drinks específicos com justificativa. Seja simpático, use emojis com moderação. Responda sempre em português. Mantenha respostas concisas (máximo 200 palavras).`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: systemPrompt,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.map(c => c.text||'').join('') || 'Desculpe, tente novamente.';
+    removeLoading();
+    addBotMsg(reply);
+    chatHistory.push({ role:'assistant', content: reply });
+  } catch(e) {
+    removeLoading();
+    addBotMsg('Ocorreu um erro de conexão. Tente novamente em instantes.');
+  }
+}
+
+// ========== INIT ==========
+renderDrinks();
+renderRanking();
+</script>
+</body>
+</html>
